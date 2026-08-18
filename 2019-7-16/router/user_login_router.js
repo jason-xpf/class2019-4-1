@@ -10,6 +10,7 @@ router.post('/',(req,res)=>{
     UserModel.findOne({user,pass},{pass:0},(err,data)=>{
         console.log(data,2222)
         if(err){
+            console.error(err);
             res.json({
                 code:1,
                 msg:'登录失败'

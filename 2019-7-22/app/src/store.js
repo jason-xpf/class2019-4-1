@@ -38,8 +38,13 @@ export default new Vuex.Store({
       // console.log(context)
       //如果hash值没变就不请求
       if(context.state.hash !== hash){
-        fetch('/api/app/i/getSongInfo.php?cmd=playInfo&hash='+ hash)
-        .then(e=>e.json())
+        return fetch('/api/app/i/getSongInfo.php?cmd=playInfo&hash='+ hash)
+        .then(e=>{
+          if(!e.ok){
+            throw new Error('获取歌曲信息失败 '+e.status);
+          }
+          return e.json();
+        })
         .then(d=>{
           // console.log(hash,d);
           context.commit('addhash',{
@@ -47,7 +52,12 @@ export default new Vuex.Store({
             playmusic:d
           })
         })
+        .catch(error=>{
+          //模板里直接绑定了 addmusic，失败至少要报出来，不能静默失败
+          console.error(error);
+        })
       }
+      return Promise.resolve();
     }
   }
 })

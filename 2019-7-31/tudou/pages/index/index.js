@@ -115,6 +115,13 @@ Page({
       success:(data)=>{
         console.log(data);
         this.setData({ ary2: ary });
+      },
+      fail:(error)=>{
+        console.error(error);
+        wx.showToast({ title: '加载失败', icon: 'none' });
+      },
+      //不管成败都要关 loading，否则失败时一直转圈
+      complete:()=>{
         wx.hideLoading()
       }
     })

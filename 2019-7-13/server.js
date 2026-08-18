@@ -25,7 +25,7 @@ app.get('/add',(req,res)=>{
         body
     }).save((error,fluffy)=>{
         if(error){
-            // console.log('存储失败');
+            console.error('存储失败',error);
             res.json({
                 code:1,
                 msg:'存储失败'
@@ -45,7 +45,8 @@ app.get('/add',(req,res)=>{
 //服务器与数据库链接
 mongoose.connect('mongodb://localhost:27017',function(error){
     if(error){
-        console.log('链接失败')
+        console.error('链接失败',error);
+        process.exitCode = 1;
     }else{
         console.log('链接成功');
         app.listen(80);

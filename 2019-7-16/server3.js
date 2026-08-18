@@ -20,6 +20,10 @@ const conn = mongoose.createConnection('mongodb://127.0.0.1/haha',{
 
 
 
+conn.on('error',(error)=>{
+    console.error('数据库链接失败',error);
+});
+
 conn.on('connected',()=>{
     console.log('数据库链接成功');
 

@@ -89,9 +89,17 @@ export default {
         },
         geci(){
             fetch('/api/app/i/krc.php?cmd=100&keyword=风语咒&hash=382656E087183CE4E605A7ED4B820419&timelength=246')
-            .then(e=>e.text())
+            .then(e=>{
+                if(!e.ok){
+                    throw new Error('歌词请求失败 '+e.status);
+                }
+                return e.text();
+            })
             .then(d=>{
                 console.log(d);
+            })
+            .catch(error=>{
+                console.error(error);
             })
         }
     }   

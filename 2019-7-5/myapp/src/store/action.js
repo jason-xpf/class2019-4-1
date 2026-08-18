@@ -63,8 +63,10 @@ export function getDate(url){
             if(d.code === 0){
                dispatch(getAction(d.msg))
             }else{
-                return false;
+                console.error('获取数据失败',d);
             }
+        }).catch(error=>{
+            console.error('获取数据失败',error);
         })
     }
 }
@@ -106,8 +108,10 @@ export function add(title){
             if(d.code === 0){
                dispatch(getAction(d.msg))
             }else{
-                return false;
+                console.error('新建失败',d);
             }
+        }).catch(error=>{
+            console.error('新建失败',error);
         })
 
 
@@ -138,8 +142,10 @@ export function rm(){
                dispatch(getAction(d.msg))
               
             }else{
-                return false;
+                console.error('删除失败',d);
             }
+        }).catch(error=>{
+            console.error('删除失败',error);
         })
     }
     
@@ -169,6 +175,12 @@ export function login(user,pw){
                     msg:d.msg
                 })
             }
+        }).catch(error=>{
+            console.error(error);
+            dispatch({
+                type:actionTyps.ADDMSG,
+                msg:'登录失败，请稍后再试'
+            })
         })
     }
 }
@@ -190,6 +202,8 @@ export function getcookie(){
                     msg:d.msg
                 })
             }
+        }).catch(error=>{
+            console.error(error);
         })
     }
 }

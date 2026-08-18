@@ -113,7 +113,13 @@ app.get('/add',(req,res)=>{
 
 app.get('/rm',(req,res)=>{
     let {ary} = req.query;
-    ary = JSON.parse(ary);
+    try{
+        ary = JSON.parse(ary);
+    }catch(error){
+        console.error(error);
+        res.json({code:1,msg:'参数错误'});
+        return;
+    }
 
     // console.log(ary)
 

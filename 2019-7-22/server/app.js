@@ -4,6 +4,8 @@ const bodyParser = require('body-parser');
 const fs = require('fs');
 const cookieParser=require("cookie-parser");
 const jwt = require('jsonwebtoken');
+const { secret } = require('./config');
+const auth = require('./auth');
 
 //链接数据库
 const conn = require('./conn');
@@ -22,7 +24,7 @@ conn.on('connected',()=>{
     app.use(cookieParser());
     
     //获取云数据
-    app.use('/list',require('./routes/yun/index'));
+    app.use('/list',auth,require('./routes/yun/index'));
 
     
     /*
@@ -31,9 +33,9 @@ conn.on('connected',()=>{
         pid
         ?pid=0&title=xxx
     */
-    app.use('/add',require('./routes/yun/add'));
+    app.use('/add',auth,require('./routes/yun/add'));
     
-    app.use('/rm',require('./routes/yun/rm'));
+    app.use('/rm',auth,require('./routes/yun/rm'));
 
     //注册
     app.use('/user/add',require('./routes/user/add'));
@@ -45,8 +47,7 @@ conn.on('connected',()=>{
     app.post('/getToken',(req,res,next)=>{
         //没有登录过
         //req.headers.Authorization === undefined
-        const {token}= req.body;
-        console.log(token)
+        const token = typeof req.body.token === 'string' ? req.body.token : '';
         if(!token){
             console.log('没有登录')
             res.json({
@@ -55,7 +56,7 @@ conn.on('connected',()=>{
             });
         }else{
             try{
-                const token2 = jwt.verify(token,'007')
+                const token2 = jwt.verify(token,secret)
                 console.log('没过期')
                 res.json({
                     code:0,

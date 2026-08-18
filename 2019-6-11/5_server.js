@@ -1,5 +1,8 @@
 const http = require('http');
 const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve('./www');
 
 /*
     xxx.com?user=xx&pass=xx  接口
@@ -11,9 +14,15 @@ const app = http.createServer((req,res)=>{
     let url = req.url;
     if(url !== '/favicon.ico'){
         let re = new RegExp('('+ary.join('|')+')');
+        //拼出真实路径，超出www目录的请求（例如 /../../etc/passwd）直接拒绝
+        let file = path.resolve(ROOT,'.'+decodeURIComponent(url.split('?')[0]));
+        if(!file.startsWith(ROOT + path.sep)){
+            res.statusCode = 403;
+            res.end('403');
+            return;
+        }
         if(re.test(url)){
-            //./www'+url -> ./www/index.html
-            fs.readFile('./www'+url,(error,data)=>{
+            fs.readFile(file,(error,data)=>{
                 if(error){
                     res.write('404');
                 }else{

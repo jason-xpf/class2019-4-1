@@ -8,6 +8,7 @@ let User = require('../models/user');
 let Weibo = require('../models/weibo');
 let multiparty = require('multiparty');
 let fs = require('fs');
+let path = require('path');
 let resData;
 
 router.use(function (req, res, next) {
@@ -20,8 +21,9 @@ router.use(function (req, res, next) {
 
 router.post('/user/login', (req, res, next) => {
  
-  let username = req.body.username;
-  let password = req.body.password;
+  //只接受字符串，避免 {"$ne":null} 这样的条件绕过登录
+  let username = typeof req.body.username === 'string' ? req.body.username : '';
+  let password = typeof req.body.password === 'string' ? req.body.password : '';
   console.log(username)
   if (username == '' || password == '') {
     resData.code = -1;
@@ -50,8 +52,8 @@ router.post('/user/login', (req, res, next) => {
 
 router.post('/user/register', (req, res, next) => {
 
-  let username = req.body.username;
-  let password = req.body.password;
+  let username = typeof req.body.username === 'string' ? req.body.username : '';
+  let password = typeof req.body.password === 'string' ? req.body.password : '';
 
   if (username == '') {
     resData.code = -1;
@@ -102,7 +104,9 @@ router.post('/upload', (req, res, next) => {
     encoding: 'utf-8'
   });
   form.parse(req, function (err, fields, files) {
-    fs.rename(files.file[0].path, './public/files/' + files.file[0].originalFilename, function (err) {
+    //只取文件名，防止上传的名字带上../跳出目录
+    let name = path.basename(files.file[0].originalFilename);
+    fs.rename(files.file[0].path, path.join('./public/files/', name), function (err) {
       if (err) {
        console.log('重命名失败');
       } else {

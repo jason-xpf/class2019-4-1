@@ -2,39 +2,42 @@ const express = require('express');
 const router = express.Router();
 const UserModel = require('../../model/userModel'); //通过model创建数据
 //https://www.cnblogs.com/xuxinstyle/p/9675541.html
-let qm = '007';
+const { secret, tokenExpiresIn } = require('../../config');
+const { verify } = require('../../pass');
 const jwt = require('jsonwebtoken');
 function generateToken(data){
     let created = Math.floor(Date.now() / 1000); //生成一个时间
-    // let cert = fs.readFileSync(path.join(__dirname, '../config/pri.pem'));//私钥
     //设置token的
     let token = jwt.sign({
         data,
-        exp: created + 20 //3600 * 24  //过期时间
-    },qm);
+        exp: created + tokenExpiresIn //过期时间
+    },secret);
     return token;
 }
 
 router.post('/',(req,res)=>{
-    let {user,pass} = req.body;
+    let user = typeof req.body.user === 'string' ? req.body.user : '';
+    let pass = typeof req.body.pass === 'string' ? req.body.pass : '';
     if(user && pass){
         //用户名是否为手机号
         if(/^1[3456789]\d{9}$/.test(user)){
-            UserModel.findOne({user,pass},{pass:0},(err,data)=>{
+            UserModel.findOne({user},(err,data)=>{
                 if(!err){
-                    //说明没有用户
-                    if( data === null ){
+                    //用户不存在或密码错误，返回同样的提示
+                    if( data === null || !verify(pass,data.pass) ){
+                        res.status(401);
                         res.json({
                             code:1,
                             msg:'请检查您的用户名和密码'
                         });
                     }else{
-                        // res.cookie("user",data.user,{maxAge:100000});
+                        const {_id,user,sex,age,type,pic} = data;
+                        const safeData = {_id,user,sex,age,type,pic};
                         //设置token
-                        let token = generateToken(data);
+                        let token = generateToken(safeData);
                         res.json({
                             code:0,
-                            msg:data,
+                            msg:safeData,
                             token
                         })
                     }

@@ -21,7 +21,7 @@ export async function post(url,data){
 export async function postToken(){
     const token = localStorage.getItem('token');
     if(token){
-        axios.defaults.headers.common['Authorization'] = token;
+        axios.defaults.headers.common['Authorization'] = 'Bearer ' + token;
     }else{
         delete axios.defaults.headers.common['Authorization']
     }

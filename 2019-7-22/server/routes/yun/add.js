@@ -5,7 +5,14 @@ const YunModel = require('../../model/yunModel'); //通过model创建数据
 
 router.post('/',(req,res)=>{
     let {pid,title} = req.body;
-    console.log(pid,title,111);
+    if(typeof title !== 'string' || !title || !/^-?\d+$/.test(String(pid))){
+        res.status(400);
+        res.json({
+            code:1,
+            msg:'参数错误'
+        });
+        return;
+    }
     YunModel.create({
         pid:pid*1,
         title,

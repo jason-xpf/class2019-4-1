@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const UserModel = require('../../model/userModel'); //通过model创建数据
+const { hash } = require('../../pass');
 
 /*
     {
@@ -15,7 +16,8 @@ const UserModel = require('../../model/userModel'); //通过model创建数据
 */
 router.post('/',(req,res)=>{
     let {user,pass,sex,age} = req.body;
-    if(user && pass && sex && age){
+    //只接受字符串，避免查询条件被注入
+    if([user,pass,sex,age].every(v=>typeof v === 'string') && user && pass && sex && age){
         //用户名是否为手机号
         if(/^1[3456789]\d{9}$/.test(user)){
             UserModel.findOne({user},(err,data)=>{
@@ -24,7 +26,7 @@ router.post('/',(req,res)=>{
                     if( data === null ){
                         UserModel.create({
                             user,
-                            pass,
+                            pass:hash(pass),
                             sex,
                             age
                         },(error,data)=>{

@@ -4,8 +4,9 @@ let whitList = ['http://localhost:3000']//白名单列表
 app.use(function(req,res,next){
     let origin = req.headers.origin;
     if(whitList.includes(origin)){//判断白名单列表里面是否包含请求头
-        //设置那个源可以访问
-        res.setHeader('Access-Control-Allow-Origin','*');
+        //设置那个源可以访问（带cookie时不能用*，只能回显白名单里的源）
+        res.setHeader('Access-Control-Allow-Origin',origin);
+        res.setHeader('Vary','Origin');
         //允许携带那个头访问我
         res.setHeader('Access-Control-Allow-Header','name');
         //允许那个方法访问我

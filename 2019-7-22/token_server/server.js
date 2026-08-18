@@ -2,7 +2,10 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 
 const app = express();
-const qm = 'hahaha'; //签名
+const qm = process.env.JWT_SECRET; //签名
+if(!qm){
+    throw new Error('缺少环境变量 JWT_SECRET，请先设置签名密钥再启动服务');
+}
 function generateToken(data){
     let created = Math.floor(Date.now() / 1000); //生成一个时间
     // let cert = fs.readFileSync(path.join(__dirname, '../config/pri.pem'));//私钥

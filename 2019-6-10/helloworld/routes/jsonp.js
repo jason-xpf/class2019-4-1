@@ -8,6 +8,11 @@ router.get('/', function(req, res, next) {
   var _callback = req.query.callback;//callback=fn3  -> fn3
   var _data = [1,2,3,4,5];
   console.log(_callback)
+  //回调函数名只允许合法标识符，否则会把任意脚本拼进响应里
+  if (_callback && !/^[A-Za-z_$][A-Za-z0-9_$.]*$/.test(_callback)){
+      res.status(400).end('bad callback');
+      return;
+  }
   if (_callback){
       res.type('text/javascript');
     //   fn + '(' data + ')' ->  fn(data)

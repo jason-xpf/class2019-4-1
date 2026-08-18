@@ -40,11 +40,18 @@ const app = http.createServer((request,response)=>{
             obj[ary[0]] = ary[1];
         });  //['user=yuhaiyang','pass=123']
 
+        //回调函数名只允许合法标识符，否则会把任意脚本拼进响应里
+        if(!/^[A-Za-z_$][A-Za-z0-9_$.]*$/.test(obj.cb || '')){
+            response.statusCode = 400;
+            response.end('bad callback');
+            return;
+        }
+
         //查找传入参数在数组中是否有
         let o = sql.find((e)=>e.user === obj.user);
         console.log(o);
         //中文设置
-        response.setHeader('Content-Type','text/html; charset=utf-8');
+        response.setHeader('Content-Type','application/javascript; charset=utf-8');
         //如果o为对象，说明数组中有这个人
         if(o){
             response.write(obj.cb + '('+ JSON.stringify( {code:1,mas:'用户被占用'} )+')')

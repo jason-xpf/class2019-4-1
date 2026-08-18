@@ -10,15 +10,21 @@ router.post('/',(req,res)=>{
 
     UserModel.findOne({user},(error,data)=>{
         if(error){
+            console.error(error);
             res.json({code:1,msg:'注册失败'})
             return;
         }
         if(data === null){
             ;(async function(){
-                const d = await UserModel.create({user,pass});
+                try{
+                    const d = await UserModel.create({user,pass});
 
-                console.log(d);
-                res.json({code:0,msg:'注册成功',user,rank:d.rank});
+                    console.log(d);
+                    res.json({code:0,msg:'注册成功',user,rank:d.rank});
+                }catch(err){
+                    console.error(err);
+                    res.json({code:1,msg:'注册失败'});
+                }
             })();
         }else{
             res.json({code:2,msg:'用户名已被占用'})

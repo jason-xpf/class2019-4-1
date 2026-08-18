@@ -60,6 +60,10 @@ const userModel = conn.model('User',UserSchema);
 let len = 5;
 let page = 1;
 userModel.find({age:{$gte:28}}).limit(len).skip((page-1)*len).sort({age:1}).exec((err,data)=>{
+    if(err){
+        console.error('查询失败',err);
+        return;
+    }
     console.log(data)
 });
 
@@ -69,6 +73,10 @@ userModel.find({age:{$gte:28}}).limit(len).skip((page-1)*len).sort({age:1}).exec
 
 
 
+
+conn.on('error',(error)=>{
+    console.error('数据库链接失败',error);
+});
 
 conn.on('connected',()=>{
     console.log('数据库链接成功');

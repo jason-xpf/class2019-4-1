@@ -120,7 +120,13 @@ app.get('/add',(req,res)=>{
 
 app.get('/rm',(req,res)=>{
     let {ary} = req.query;
-    ary = JSON.parse(ary);
+    try{
+        ary = JSON.parse(ary);
+    }catch(error){
+        console.error(error);
+        res.json({code:1,msg:'参数错误'});
+        return;
+    }
 
     // console.log(ary)
 
@@ -186,6 +192,10 @@ app.use('/get',(req,res,next)=>{
         obj.msg = '登录成功';
         // console.log(cookie,'我要cookie')
         let u = userSql.find(item=>item.user === cookie)
+        if(!u){
+            res.json({code:5,msg:'未登录'});
+            return;
+        }
         obj.data = {
             user:u.user,
             pic:u.pic,

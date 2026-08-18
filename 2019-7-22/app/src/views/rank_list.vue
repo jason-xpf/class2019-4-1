@@ -43,6 +43,9 @@ export default {
             this.data = d;
             this.addMusicAry(d.songs.list)
         })
+        .catch(error=>{
+            console.error('排行榜详情获取失败',error);
+        })
     },
     methods:{
         ...mapActions(['addmusic']),

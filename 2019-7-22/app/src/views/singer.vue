@@ -25,6 +25,8 @@ export default {
       })
       this.list = obj;
       // console.log(obj);
+    }).catch(error=>{
+      console.error('歌手列表获取失败',error);
     });
   }
 }

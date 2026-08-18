@@ -7,6 +7,7 @@ router.get('/',(req,res)=>{
     let {search} = req.query;
     UserModel.find({rank:search},{user:1,_id:0},function(err,data){
         if(err){
+            console.error(err);
             res.json({code:1,msg:'查询失败'});
             return;
         }

@@ -15,6 +15,10 @@ const conn = mongoose.createConnection('mongodb://127.0.0.1/haha',{
 });
 
 
+conn.on('error',(error)=>{
+    console.error('数据库链接失败',error);
+});
+
 conn.on('connected',()=>{
     console.log('数据库链接成功');
 
@@ -43,15 +47,21 @@ conn.on('connected',()=>{
 
         UserModel.findOne({user},(error,data)=>{
             if(error){
+                console.error(error);
                 res.json({code:1,msg:'注册失败'})
                 return;
             }
             if(data === null){
                 ;(async function(){
-                    const d = await UserModel.create({user,pass});
+                    try{
+                        const d = await UserModel.create({user,pass});
 
-                    console.log(d);
-                    res.json({code:0,msg:'注册成功',user,rank:d.rank});
+                        console.log(d);
+                        res.json({code:0,msg:'注册成功',user,rank:d.rank});
+                    }catch(err){
+                        console.error(err);
+                        res.json({code:1,msg:'注册失败'});
+                    }
                 })();
             }else{
                 res.json({code:2,msg:'用户名已被占用'})
@@ -64,19 +74,29 @@ conn.on('connected',()=>{
         let {id} = req.body;
         
         UserModel.findById({_id:id},(err,data)=>{
-            if(data){
-                data.rank = ++ data.rank;
-                data.save((err,dd)=>{
-                    // console.log()
-                    res.json({
-                        code:0,
-                        id:dd._id,
-                        rank:dd.rank,
-                        user:dd.user
-                    })
-                });
-                // console.log(data);
-            }  
+            if(err){
+                console.error(err);
+                res.json({code:1,msg:'更新失败'});
+                return;
+            }
+            if(!data){
+                res.json({code:2,msg:'用户不存在'});
+                return;
+            }
+            data.rank = ++ data.rank;
+            data.save((saveErr,dd)=>{
+                if(saveErr){
+                    console.error(saveErr);
+                    res.json({code:1,msg:'更新失败'});
+                    return;
+                }
+                res.json({
+                    code:0,
+                    id:dd._id,
+                    rank:dd.rank,
+                    user:dd.user
+                })
+            });
         })
     });
 
@@ -85,6 +105,7 @@ conn.on('connected',()=>{
         let {user,pass} = req.body;
         UserModel.findOne({user,pass},{pass:0},(err,data)=>{
             if(err){
+                console.error(err);
                 res.json({
                     code:1,
                     msg:'登录失败'
@@ -113,6 +134,7 @@ conn.on('connected',()=>{
         let {search} = req.query;
         UserModel.find({rank:search},{user:1,_id:0},function(err,data){
             if(err){
+                console.error(err);
                 res.json({code:1,msg:'查询失败'});
                 return;
             }

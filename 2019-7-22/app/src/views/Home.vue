@@ -50,11 +50,20 @@ export default {
         }
     },
    async created(){
-        const data = await fetch('/api?json=true').then(e=>e.json())
-        this.banners = data.banner;
-        this.ary = data.data;
-        this.addMusicAry(data.data);
-        // console.log(this.addMusicAry)
+        try{
+            const data = await fetch('/api?json=true').then(e=>{
+                if(!e.ok){
+                    throw new Error('首页数据请求失败 '+e.status);
+                }
+                return e.json();
+            })
+            this.banners = data.banner;
+            this.ary = data.data;
+            this.addMusicAry(data.data);
+            // console.log(this.addMusicAry)
+        }catch(error){
+            console.error(error);
+        }
     },
     components:{
         Carousel, CarouselItem

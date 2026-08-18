@@ -60,8 +60,12 @@ conn.on('connected',()=>{
     // })();
 
     ;(async function(){
-        const data = await  UserModel.create({user:'王蓉',pass:123});
-        console.log(data);
+        try{
+            const data = await  UserModel.create({user:'王蓉',pass:123});
+            console.log(data);
+        }catch(error){
+            console.error('写入失败',error);
+        }
     })();
 
 

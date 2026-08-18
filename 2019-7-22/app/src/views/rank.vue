@@ -26,6 +26,8 @@ export default {
     rankFn('/rank/list&json=true').then(d=>{
       this.list = d;
       console.log(d);
+    }).catch(error=>{
+      console.error('排行榜获取失败',error);
     });
   }
 }
